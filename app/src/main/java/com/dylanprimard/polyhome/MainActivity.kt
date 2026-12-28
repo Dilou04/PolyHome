@@ -52,6 +52,9 @@ class MainActivity : AppCompatActivity() {
                                 Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show()
 
                                 //TODO: Rediriger vers la page d'accueil de polyhome
+                                val intent = Intent(this, HomeActivity::class.java)
+                                startActivity(intent)
+                                finish()
                             }
                             400 -> {
                                 Toast.makeText(this, "LEs données fournies sont incorrectes", Toast.LENGTH_SHORT).show()
