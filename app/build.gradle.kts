@@ -37,6 +37,7 @@ dependencies {
     implementation(libs.androidx.cardview)
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.fragment)
     implementation(libs.material)
     implementation("com.google.code.gson:gson:2.13.2")
     testImplementation(libs.junit)
