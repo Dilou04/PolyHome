@@ -15,6 +15,29 @@
         android:padding="6dp">
 
         <LinearLayout
+            android:id="@+id/tab_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/maison" />
+
+            <TextView
+                android:id="@+id/tvHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Maison" />
+
+        </LinearLayout>
+
+        <LinearLayout
             android:id="@+id/tab_devices"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -58,26 +81,6 @@
                 android:text="Utilisateurs" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/tab_home"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/ivHome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:srcCompat="@drawable/maison" />
-
-            <TextView
-                android:id="@+id/tvHome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Maison" />
-        </LinearLayout>
     </LinearLayout>
+
 </com.google.android.material.card.MaterialCardView>

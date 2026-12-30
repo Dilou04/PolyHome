@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.fragment)
+    implementation(libs.androidx.recyclerview)
     implementation(libs.material)
     implementation("com.google.code.gson:gson:2.13.2")
     testImplementation(libs.junit)
