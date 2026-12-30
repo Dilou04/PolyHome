@@ -51,7 +51,6 @@ class MainActivity : AppCompatActivity() {
                                 saveToken(token)
                                 Toast.makeText(this, "Connexion réussie", Toast.LENGTH_SHORT).show()
 
-                                //TODO: Rediriger vers la page d'accueil de polyhome
                                 val intent = Intent(this, HomeActivity::class.java)
                                 startActivity(intent)
                                 finish()

@@ -15,48 +15,7 @@
         android:padding="6dp">
 
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/ivHome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:srcCompat="@tools:sample/avatars" />
-
-            <TextView
-                android:id="@+id/tvHome"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Maison" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:clickable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/ivUsers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                tools:srcCompat="@tools:sample/avatars" />
-
-            <TextView
-                android:id="@+id/tvUsers"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Utilisateurs" />
-        </LinearLayout>
-
-        <LinearLayout
+            android:id="@+id/tab_devices"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -68,13 +27,57 @@
                 android:id="@+id/ivDevices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                tools:srcCompat="@tools:sample/avatars" />
+                app:srcCompat="@drawable/peripherique" />
 
             <TextView
                 android:id="@+id/tvDevices"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Périphériques" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_users"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivUsers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/utilisateur" />
+
+            <TextView
+                android:id="@+id/tvUsers"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Utilisateurs" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tab_home"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:id="@+id/ivHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:srcCompat="@drawable/maison" />
+
+            <TextView
+                android:id="@+id/tvHome"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Maison" />
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
