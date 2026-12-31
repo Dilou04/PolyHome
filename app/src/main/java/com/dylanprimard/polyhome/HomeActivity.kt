@@ -14,7 +14,10 @@ import java.time.format.TextStyle
 class HomeActivity: AppCompatActivity() {
     private lateinit var authToken : String
     private lateinit var rvHouses : RecyclerView
-    private lateinit var houseAdapter: HouseAdapter //Lien entre les données HouseItem et les cartes
+    private lateinit var houseAdapter : HouseAdapter //Lien entre les données HouseItem et les cartes
+    private lateinit var rvDevices : RecyclerView
+    private lateinit var deviceAdapter : DeviceAdapter
+    private var selectedHouseId: Int = -1
 
     private val housesURL = "https://polyhome.lesmoulinsdudev.com/api/houses"
 
@@ -24,17 +27,26 @@ class HomeActivity: AppCompatActivity() {
 
         val prefs= getSharedPreferences("polyhome_prefs", MODE_PRIVATE)
         authToken = prefs.getString("auth_token", "").orEmpty()
+        selectedHouseId = prefs.getInt("selevted_house_id", -1)
 
         //Initialisation de recyclerView en liste verticale
         rvHouses = findViewById(R.id.rvHouses)
         rvHouses.layoutManager = LinearLayoutManager(this)
+        rvDevices = findViewById(R.id.tvDevices)
+        rvDevices.layoutManager = LinearLayoutManager(this)
 
+
+        rvDevices.adapter = deviceAdapter
         //Création de l'adaptateur avec le callback éxécuté au clic sur une maison
         houseAdapter = HouseAdapter{ house ->
+            selectedHouseId = house.houseId
             prefs.edit().putInt("selected_house_id", house.houseId).apply()
             Toast.makeText(this, "Maison #${house.houseId} sélectionnée", Toast.LENGTH_SHORT).show()
-            //Ici on connectera la page des périphériques
+            selectTab(R.id.tab_devices)
         }
+
+
+
         rvHouses.adapter = houseAdapter
         //Branche les clics sur les boutons à la méthode qui met a jour l'onglet actif
         findViewById<View>(R.id.tab_users).setOnClickListener{ selectTab(R.id.tab_users) }
@@ -79,10 +91,22 @@ class HomeActivity: AppCompatActivity() {
         when (tabId){
             R.id.tab_home -> {
                 rvHouses.visibility = View.VISIBLE
+                rvDevices.visibility = View.GONE
                 loadHouses()
+            }
+            R.id.tab_devices -> {
+                rvHouses.visibility = View.GONE
+                rvDevices.visibility = View.VISIBLE
+                if(selectedHouseId != -1){
+                    loadDevices(selectedHouseId)
+                }
+                else {
+                    Toast.makeText(this, "Sélectionné d'abord une maison", Toast.LENGTH_SHORT).show()
+                }
             }
             else -> {
                 rvHouses.visibility = View.GONE
+                rvDevices.visibility = View.GONE
             }
         }
     }
@@ -103,6 +127,40 @@ class HomeActivity: AppCompatActivity() {
                         200 -> houseAdapter.submitList(house.orEmpty())
                         403 -> Toast.makeText(this, "Token invalide (403)", Toast.LENGTH_SHORT).show()
                         else -> Toast.makeText(this, "Erreur serveur ($responseCode)",Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
+    }
+
+    private fun loadDevices(houseId: Int){
+        if (authToken.isBlank()){
+            Toast.makeText(this, "Token manquant, reconnecte toi", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val url = "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices"
+        Api().get<DevicesResponse>(
+            path = url,
+            securityToken = authToken,
+            onSuccess = {responseCode, response ->
+                runOnUiThread {
+                    when (responseCode){
+                        200 ->{
+                            val devices = response?.devices.orEmpty()
+                            deviceAdapter.submitDevices(devices)
+                            if(devices.isEmpty()) {
+                                Toast.makeText(
+                                    this,
+                                    "Aucun périphériques (instance ouverte ?)",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                        403 -> Toast.makeText(this, "Accèes refusé (403) ou aucune instance ouverte dans le navigateur", Toast.LENGTH_SHORT).show()
+
+                        400 -> Toast.makeText(this, "Requête invalide (400)", Toast.LENGTH_SHORT).show()
+
+                        else -> Toast.makeText(this, "Erreur serveur ($responseCode)", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
