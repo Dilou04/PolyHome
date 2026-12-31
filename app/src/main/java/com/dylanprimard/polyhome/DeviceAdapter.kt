@@ -54,7 +54,7 @@ class DeviceAdapter (
                 val stateText = when {
                     d.opening != null -> "Ouverture: ${d.opening}"
                     d.power != null -> "Puissance : ${d.power}"
-                    else -> "Commandes : ${d.availableCommands.joinToString() }}"
+                    else -> "Commandes : ${d.availableCommands.joinToString() }"
                 }
                 vh.meta.text = stateText
                 vh.itemView.setOnClickListener { onDeviceClick(d) }

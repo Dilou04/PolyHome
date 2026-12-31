@@ -27,14 +27,17 @@ class HomeActivity: AppCompatActivity() {
 
         val prefs= getSharedPreferences("polyhome_prefs", MODE_PRIVATE)
         authToken = prefs.getString("auth_token", "").orEmpty()
-        selectedHouseId = prefs.getInt("selevted_house_id", -1)
+        selectedHouseId = prefs.getInt("selected_house_id", -1)
 
         //Initialisation de recyclerView en liste verticale
         rvHouses = findViewById(R.id.rvHouses)
         rvHouses.layoutManager = LinearLayoutManager(this)
-        rvDevices = findViewById(R.id.tvDevices)
+        rvDevices = findViewById(R.id.rvDevices)
         rvDevices.layoutManager = LinearLayoutManager(this)
 
+        deviceAdapter = DeviceAdapter{device ->
+            Toast.makeText(this, "Périphériques ${device.id} (${device.availableCommands.joinToString()})", Toast.LENGTH_SHORT).show()
+        }
 
         rvDevices.adapter = deviceAdapter
         //Création de l'adaptateur avec le callback éxécuté au clic sur une maison
