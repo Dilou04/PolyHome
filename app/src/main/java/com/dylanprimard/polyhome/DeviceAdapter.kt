@@ -2,6 +2,7 @@ package com.dylanprimard.polyhome
 
 import android.bluetooth.BluetoothClass
 import android.preference.PreferenceActivity
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -76,6 +77,7 @@ class DeviceAdapter (
             }
         }
         rows = flatRows
+        Log.d("POLYHOME_DEBUG", "flatRows=${flatRows.size}")
         notifyDataSetChanged()
     }
 }

@@ -142,6 +142,7 @@ class HomeActivity: AppCompatActivity() {
             return
         }
         val url = "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices"
+        Log.d("POLYHOME_DEBUG", "loadDevices houseId=$houseId")
         Api().get<DevicesResponse>(
             path = url,
             securityToken = authToken,
@@ -166,6 +167,7 @@ class HomeActivity: AppCompatActivity() {
                         else -> Toast.makeText(this, "Erreur serveur ($responseCode)", Toast.LENGTH_SHORT).show()
                     }
                 }
+                Log.d("POLYHOME_DEBUG", "code=$responseCode body=$response")
             }
         )
     }
