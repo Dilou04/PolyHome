@@ -17,13 +17,13 @@ sealed class DeviceRow{ //le sealed permet de faire une boite ou les états inva
     data class DeviceEntry(val device: DeviceItem, val sectorName: String) : DeviceRow()
 }
 fun DeviceItem.resolveSector(): String{
-    val normalized = id.lowercase()
+    val t = type.lowercase()
+    val n = id.lowercase()
+
     return when{
-        "salon" in normalized || "living" in normalized -> "Salon"
-        "chambre" in normalized || "room" in normalized -> "Chambre"
-        "cuisine" in normalized || "kitchen" in normalized -> "Cuisine"
-        "salle de bain" in normalized || "bath" in normalized -> "Salle de bain"
-        "entree" in normalized || "entrée" in normalized -> "Entrée"
+        "Shutter" in n || "rolling shutter" in t -> "Volets roulants"
+        "GarageDoor" in n || "garage door" in t -> "Garage"
+        "Light" in n || "light" in t -> "Lumières"
         id.contains("-") -> id.substringBefore("-").replaceFirstChar { it.uppercase() }
         id.contains("_") -> id.substringBefore("_").replaceFirstChar { it.uppercase() }
         else -> "Autres"
