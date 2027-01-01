@@ -25,6 +25,7 @@
             android:text="Chargement de l'état" />
 
         <LinearLayout
+            android:id="@+id/layoutShutterActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
@@ -40,7 +41,7 @@
                 android:text="Ouvrir en entier" />
 
             <Button
-                android:id="@+id/btnCLoseFull"
+                android:id="@+id/btnCloseFull"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="6dp"

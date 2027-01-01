@@ -12,10 +12,6 @@ data class DeviceItem(
     val power: Double? = null
 )
 
-data class DeviceCommandRequest(
-    val command: String
-)
-
 sealed class DeviceRow{ //le sealed permet de faire une boite ou les états invalides sont impossible à représenter.
     data class SectorHeader(val sectorName: String) : DeviceRow()
     data class DeviceEntry(val device: DeviceItem, val sectorName: String) : DeviceRow()
@@ -33,3 +29,7 @@ fun DeviceItem.resolveSector(): String{
         else -> "Autres"
     }
 }
+
+data class DeviceCommandRequest(
+    val command: String
+)

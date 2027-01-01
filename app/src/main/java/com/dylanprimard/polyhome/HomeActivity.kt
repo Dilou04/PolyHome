@@ -3,10 +3,13 @@ package com.dylanprimard.polyhome
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Button
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.accessibility.AccessibilityManagerCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
@@ -36,7 +39,7 @@ class HomeActivity: AppCompatActivity() {
         rvDevices.layoutManager = LinearLayoutManager(this)
 
         deviceAdapter = DeviceAdapter{device ->
-            Toast.makeText(this, "Périphériques ${device.id} (${device.availableCommands.joinToString()})", Toast.LENGTH_SHORT).show()
+            showDeviceControlDialog(device)
         }
 
         rvDevices.adapter = deviceAdapter
@@ -130,6 +133,126 @@ class HomeActivity: AppCompatActivity() {
                         200 -> houseAdapter.submitList(house.orEmpty())
                         403 -> Toast.makeText(this, "Token invalide (403)", Toast.LENGTH_SHORT).show()
                         else -> Toast.makeText(this, "Erreur serveur ($responseCode)",Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
+    }
+
+    private fun showDeviceControlDialog(initialDevice: DeviceItem){
+        if (selectedHouseId == -1){
+            Toast.makeText(this, "Selectionne d'abord une maison", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val dialogView = layoutInflater.inflate(R.layout.dialog_device_control, null)
+        val tvTitle = dialogView.findViewById<TextView>(R.id.tvDialogTitle)
+        val tvState = dialogView.findViewById<TextView>(R.id.tvDialogState)
+        val layoutShutter = dialogView.findViewById<LinearLayout>(R.id.layoutShutterActions)
+        val btnOpenFull = dialogView.findViewById<Button>(R.id.btnOpenFull)
+        val btnCloseFull = dialogView.findViewById<Button>(R.id.btnCloseFull)
+        val layoutCommands = dialogView.findViewById<LinearLayout>(R.id.layoutCommandButtons)
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setNegativeButton("Fermer", null)
+            .create()
+
+        fun renderDevice(device: DeviceItem){
+            tvTitle.text = "${device.id}"
+            val details = buildList{
+                device.opening?.let { add("Ouverture : $it")}
+                device.power?.let { add("Puissance : $it")}
+                if(device.availableCommands.isNotEmpty()){
+                    add ("Commandes : ${device.availableCommands.joinToString()}")
+                }
+            }
+            tvState.text = if (details.isNotEmpty()) details.joinToString("\n") else "État indisponible"
+
+            val isShutter = "shutter" in device.type.lowercase() || "shutter" in device.id.lowercase()
+            layoutShutter.visibility = if (isShutter) View.VISIBLE else View.GONE
+
+            val openCmd = device.availableCommands.firstOrNull{
+                it.equals("OPEN", true) || it.equals("UP", true)
+            } ?: "OPEN"
+            val closeCmd = device.availableCommands.firstOrNull{
+                it.equals("CLOSE", true) || it.equals("DOWN", true)
+            } ?: "CLOSE"
+
+            btnOpenFull.setOnClickListener {
+                sendDeviceCommand(selectedHouseId, device.id, openCmd){
+                    refreshDeviceState(selectedHouseId, device.id, ::renderDevice)
+                }
+            }
+
+            btnCloseFull.setOnClickListener {
+                sendDeviceCommand(selectedHouseId, device.id, closeCmd){
+                    refreshDeviceState(selectedHouseId, device.id, ::renderDevice)
+                }
+            }
+
+            layoutCommands.removeAllViews()
+            device.availableCommands.forEach { cmd ->
+                val btn = Button(this).apply{
+                    text = "Envoyer : $cmd"
+                    setOnClickListener{
+                        sendDeviceCommand(selectedHouseId, device.id, cmd){
+                            refreshDeviceState(selectedHouseId, device.id, ::renderDevice)
+                        }
+                    }
+                }
+                layoutCommands.addView(btn)
+            }
+        }
+
+        renderDevice(initialDevice)
+        dialog.show()
+        refreshDeviceState(selectedHouseId, initialDevice.id, ::renderDevice)
+    }
+
+    private fun refreshDeviceState(
+        houseId: Int,
+        deviceId: String,
+        onUpdated: (DeviceItem) -> Unit
+    ){
+        val url = "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices/$deviceId"
+        Api().get<DeviceItem>(
+            path = url,
+            securityToken = authToken,
+            onSuccess = { responseCode, device ->
+                runOnUiThread{
+                    if (responseCode == 200 && device != null){
+                        onUpdated(device)
+                    }
+                    else if (responseCode == 403){
+                        Toast.makeText(this, "Accès refusé (403)", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+        )
+    }
+
+    private fun sendDeviceCommand(
+        houseId: Int,
+        deviceID: String,
+        command: String,
+        onSuccessRefresh:() -> Unit
+    ){
+        val url = "https://polyhome.lesmoulinsdudev.com/api/houses/$houseId/devices/$deviceID/command"
+        Api().post(
+            path = url,
+            data = DeviceCommandRequest(command = command),
+            securityToken = authToken,
+            onSuccess = {responseCode ->
+                runOnUiThread{
+                    when (responseCode){
+                        200 -> {
+                            Toast.makeText(this, "Command '$command' envoyée", Toast.LENGTH_SHORT).show()
+                            loadDevices(houseId)
+                            onSuccessRefresh()
+                        }
+                        403 -> Toast.makeText(this, "Accès refusé (403)", Toast.LENGTH_SHORT).show()
+                        else -> Toast.makeText(this, "Errreur commande ($responseCode)", Toast.LENGTH_SHORT).show()
                     }
                 }
             }
